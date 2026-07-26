@@ -1,0 +1,38 @@
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Build') {
+            steps {
+                echo 'Building OTT Home Project...'
+                sh 'docker build -t ott-home .'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Testing Docker Image...'
+                sh 'docker images'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploying Application...'
+                sh 'docker stop ott-home-container || true'
+                sh 'docker rm ott-home-container || true'
+                sh 'docker run -d --name ott-home-container -p 8081:80 ott-home'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline executed successfully!'
+        }
+        failure {
+            echo 'Pipeline failed. Check the console output.'
+        }
+    }
+}
